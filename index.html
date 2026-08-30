@@ -1,0 +1,1239 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth select-none">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AERO-ACOUSTICS LAB: Kids Guided Sound Adventure & Antigravity Playground</title>
+  
+  <!-- CDNs -->
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            void: '#070708',
+            panel: '#121214',
+            panelHover: '#18181c',
+            pinkAccent: '#FF1A6B',
+            emeraldAccent: '#10B981',
+            cyanAccent: '#00E5FF',
+            amberAccent: '#F59E0B',
+            purpleAccent: '#A855F7',
+            coralAccent: '#FF5722'
+          },
+          fontFamily: {
+            mono: ['"Geist Mono"', 'monospace'],
+            sans: ['"Inter"', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- GSAP Animation Library -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+  <!-- Google Fonts: Geist Mono & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@100..900&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Custom Kids Arcade Design System -->
+  <style>
+    body {
+      background-color: #070708;
+      color: #e4e4e7;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+    .font-mono {
+      font-family: 'Geist Mono', monospace;
+    }
+    .glass-panel {
+      background: rgba(18, 18, 20, 0.88);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
+    }
+    .glass-panel:hover {
+      border-color: rgba(255, 255, 255, 0.22);
+    }
+    .glow-pink {
+      box-shadow: 0 0 24px rgba(255, 26, 107, 0.4);
+    }
+    .glow-emerald {
+      box-shadow: 0 0 24px rgba(16, 185, 129, 0.4);
+    }
+    .glow-cyan {
+      box-shadow: 0 0 24px rgba(0, 229, 255, 0.4);
+    }
+    .glow-purple {
+      box-shadow: 0 0 24px rgba(168, 85, 247, 0.4);
+    }
+    .glow-coral {
+      box-shadow: 0 0 24px rgba(255, 87, 34, 0.4);
+    }
+    .glow-text-pink {
+      text-shadow: 0 0 12px rgba(255, 26, 107, 0.7);
+    }
+    .glow-text-emerald {
+      text-shadow: 0 0 12px rgba(16, 185, 129, 0.7);
+    }
+    .glow-text-cyan {
+      text-shadow: 0 0 12px rgba(0, 229, 255, 0.7);
+    }
+
+    /* Custom Arcade Sliders */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: #1f1f25;
+      height: 8px;
+      border-radius: 4px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #10B981;
+      cursor: pointer;
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.8);
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.3);
+    }
+    input[type="range"].pink-slider::-webkit-slider-thumb {
+      background: #FF1A6B;
+      box-shadow: 0 0 12px rgba(255, 26, 107, 0.8);
+    }
+
+    /* Piano Key Active Style */
+    .piano-key {
+      transition: all 0.1s ease;
+    }
+    .piano-key:active, .piano-key.active {
+      transform: translateY(4px);
+      background-color: #10B981 !important;
+      color: #000 !important;
+      box-shadow: 0 0 20px rgba(16, 185, 129, 0.9);
+    }
+    .piano-key-black:active, .piano-key-black.active {
+      transform: translateY(4px);
+      background-color: #FF1A6B !important;
+      color: #fff !important;
+      box-shadow: 0 0 20px rgba(255, 26, 107, 0.9);
+    }
+
+    /* Oscilloscope Scanline Overlay */
+    .scanline-overlay {
+      background: linear-gradient(
+        to bottom,
+        rgba(255,255,255,0),
+        rgba(255,255,255,0) 50%,
+        rgba(0, 0, 0, 0.35) 50%,
+        rgba(0, 0, 0, 0.35)
+      );
+      background-size: 100% 4px;
+      pointer-events: none;
+    }
+
+    /* Multi-Page Views */
+    .page-view {
+      display: none;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+    .page-view.active-page {
+      display: block;
+      opacity: 1;
+    }
+
+    /* Guided Journey Cards */
+    .story-card {
+      background: linear-gradient(135deg, rgba(255,26,107,0.1), rgba(0,229,255,0.1));
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+  </style>
+</head>
+<body class="bg-void text-zinc-200 min-h-screen flex flex-col justify-between p-3 md:p-6 select-none relative">
+
+  <!-- Hidden HTML5 Audio Element for MP3/WAV Uploads -->
+  <audio id="audioElementPlayer" class="hidden" loop></audio>
+  <input type="file" id="inputAudioFile" accept="audio/*" class="hidden" onchange="handleAudioFileUpload(event)">
+
+  <!-- HEADER BAR WITH GUIDED JOURNEY MAP -->
+  <header id="headerCard" class="glass-panel rounded-2xl p-4 mb-4 flex flex-col md:flex-row items-center justify-between gap-4 border-white/10 opacity-0 translate-y-[-20px]">
+    
+    <!-- Title & Game Arcade Logo -->
+    <div class="flex items-center gap-4">
+      <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-pinkAccent via-purpleAccent to-cyanAccent p-[2px] glow-pink">
+        <div class="w-full h-full bg-void rounded-[10px] flex items-center justify-center">
+          <i data-lucide="compass" class="w-6 h-6 text-cyanAccent animate-spin"></i>
+        </div>
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="text-xl md:text-2xl font-extrabold tracking-tight text-white font-mono flex items-center gap-2">
+            AERO-ACOUSTICS LAB
+            <span class="text-xs px-2.5 py-0.5 rounded-full bg-gradient-to-r from-pinkAccent to-purpleAccent text-white font-sans uppercase tracking-widest font-black shadow-md">Kids Sound Adventure 🚀</span>
+          </h1>
+        </div>
+        <p class="text-xs text-zinc-400 font-sans">Guided Interactive Journey: Discover How Sound Moves Through the Air!</p>
+      </div>
+    </div>
+
+    <!-- LEVEL MAP PAGE NAVIGATION TABS -->
+    <nav class="flex flex-wrap items-center justify-center gap-2 bg-void/90 p-2 rounded-2xl border border-white/10 font-mono text-xs">
+      <button onclick="switchPage('level1')" id="navLevel1" class="px-3.5 py-1.5 rounded-xl bg-pinkAccent text-white font-bold glow-pink transition-all flex items-center gap-1.5">
+        <span>1. MOLECULE TAG 🌊</span>
+      </button>
+      <button onclick="switchPage('level2')" id="navLevel2" class="px-3.5 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 font-bold transition-all flex items-center gap-1.5">
+        <span>2. MUSIC &amp; BASS 🎹</span>
+      </button>
+      <button onclick="switchPage('level3')" id="navLevel3" class="px-3.5 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 font-bold transition-all flex items-center gap-1.5">
+        <span>3. SPEED RACE ⚡</span>
+      </button>
+      <button onclick="switchPage('level4')" id="navLevel4" class="px-3.5 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 font-bold transition-all flex items-center gap-1.5">
+        <span>4. TRACTOR BEAM 🛸</span>
+      </button>
+    </nav>
+
+    <!-- Action Buttons -->
+    <div class="flex flex-wrap items-center gap-3">
+      <!-- Beginner Sound Dictionary Modal Button -->
+      <button onclick="toggleDictionaryModal()" class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-purpleAccent/20 hover:bg-purpleAccent/30 text-purple-300 border border-purpleAccent/40 font-mono text-xs font-bold transition-all active:scale-95 glow-purple">
+        <i data-lucide="book-open" class="w-4 h-4 text-purpleAccent"></i>
+        <span>SOUND DICTIONARY 📚</span>
+      </button>
+
+      <!-- Science Math F1 Button -->
+      <button onclick="toggleBlueprintDrawer()" class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-void/90 hover:bg-zinc-800 text-zinc-300 border border-white/10 font-mono text-xs transition-all active:scale-95">
+        <i data-lucide="file-code" class="w-4 h-4 text-cyanAccent"></i>
+        <span>SCIENCE MATH 🔬 [F1]</span>
+      </button>
+
+      <!-- Enable Audio Context Button -->
+      <button id="btnAudioUnlock" onclick="toggleAudioEngine()" class="flex items-center gap-2 px-4 py-2 rounded-xl bg-emeraldAccent/15 hover:bg-emeraldAccent/25 text-emeraldAccent border border-emeraldAccent/40 font-bold text-xs transition-all duration-200 active:scale-95 glow-emerald">
+        <i data-lucide="volume-2" class="w-4 h-4"></i>
+        <span id="txtAudioStatus">ENABLE AUDIO 🔊</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- GUIDED STORY HUD BANNER -->
+  <div id="guidedStoryBanner" class="story-card rounded-xl p-3.5 mb-6 text-xs font-sans text-zinc-200 flex items-center justify-between gap-4 border shadow-lg">
+    <div class="flex items-center gap-3">
+      <div class="w-8 h-8 rounded-full bg-pinkAccent flex items-center justify-center font-bold font-mono text-white text-sm">
+        <span id="storyStepNum">1</span>
+      </div>
+      <div>
+        <div id="storyStepTitle" class="font-bold text-white font-mono text-sm">Step 1: The Air Molecule Tag Game! 🌊</div>
+        <div id="storyStepDesc" class="text-zinc-300 text-xs">Air molecules don't fly across the room when you talk! They play tag with their neighbors, bumping and bouncing back in place!</div>
+      </div>
+    </div>
+    <div class="flex items-center gap-2 font-mono text-xs flex-shrink-0">
+      <button onclick="navigateStory(-1)" class="px-3 py-1.5 rounded-lg bg-void/80 hover:bg-zinc-800 border border-white/10 text-zinc-300">⬅️ PREV</button>
+      <button onclick="navigateStory(1)" class="px-3 py-1.5 rounded-lg bg-pinkAccent hover:bg-pink-600 text-white font-bold glow-pink">NEXT ➔</button>
+    </div>
+  </div>
+
+  <!-- MULTI-PAGE CONTENT WRAPPER -->
+  <main id="mainContainer" class="flex-1">
+
+    <!-- =========================================================================
+         PAGE 1: LEVEL 1 - MOLECULE TAG (THE BASICS OF WAVE PROPAGATION)
+         ========================================================================= -->
+    <div id="pageLevel1" class="page-view active-page space-y-6">
+      
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- Left Telemetry Panel -->
+        <div class="lg:col-span-4 glass-panel rounded-2xl p-5 space-y-5 font-mono text-xs">
+          <h3 class="text-xs font-bold text-zinc-200 uppercase border-b border-white/10 pb-2 flex items-center gap-2">
+            <i data-lucide="sliders" class="w-4 h-4 text-pinkAccent"></i>
+            Interactive Sound Controls
+          </h3>
+
+          <!-- Loudness Slider -->
+          <div class="space-y-2">
+            <div class="flex justify-between">
+              <span class="text-zinc-300">Push Strength (Loudness):</span>
+              <span id="readoutL1Db" class="font-bold text-pinkAccent">120 dB</span>
+            </div>
+            <input type="range" id="sliderL1Db" min="0" max="194" value="120" oninput="onDbInput(this.value)" class="w-full pink-slider">
+            <div class="text-[10px] text-zinc-400 flex justify-between">
+              <span>🤫 Whisper (Soft Push)</span>
+              <span>🚀 Jet Engine (Huge Push!)</span>
+            </div>
+          </div>
+
+          <!-- Pitch Slider -->
+          <div class="space-y-2">
+            <div class="flex justify-between">
+              <span class="text-zinc-300">Wiggle Speed (Pitch):</span>
+              <span id="readoutL1Freq" class="font-bold text-emeraldAccent">440 Hz</span>
+            </div>
+            <input type="range" id="sliderL1Freq" min="50" max="1500" value="440" oninput="onFrequencyInput(this.value)" class="w-full">
+            <div class="text-[10px] text-zinc-400 flex justify-between">
+              <span>🐘 Deep Rumble (Slow)</span>
+              <span>🐭 Mouse Squeak (Fast)</span>
+            </div>
+          </div>
+
+          <!-- View Toggles -->
+          <div class="pt-2 space-y-2">
+            <label class="text-[11px] text-zinc-400 uppercase">Camera View Mode:</label>
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="setVisualMode('displacement')" id="btnL1Disp" class="py-2 px-3 rounded-xl bg-pinkAccent text-white font-bold text-xs glow-pink">
+                💗 MOLECULE BOUNCE
+              </button>
+              <button onclick="setVisualMode('pressure')" id="btnL1Press" class="py-2 px-3 rounded-xl bg-void border border-white/10 text-zinc-300 font-bold text-xs hover:bg-zinc-800">
+                🟢 SQUISH DENSITY
+              </button>
+            </div>
+          </div>
+
+          <!-- ELI5 Card -->
+          <div class="p-3 bg-zinc-900/90 border border-pinkAccent/30 rounded-xl text-[11px] font-sans text-pink-200 leading-relaxed">
+            💡 <b>ELI5 Lesson:</b> When you yell louder (higher dB), you don't make the sound travel faster! You just push the molecules further back and forth!
+          </div>
+        </div>
+
+        <!-- Center Canvas -->
+        <div class="lg:col-span-8 glass-panel rounded-2xl p-4 space-y-3">
+          <div class="relative rounded-xl overflow-hidden bg-void border border-white/15 shadow-2xl">
+            <canvas id="canvasL1" class="w-full aspect-[16/9] block cursor-crosshair bg-void"></canvas>
+            <div class="scanline-overlay absolute inset-0"></div>
+          </div>
+          <div class="text-xs font-mono text-zinc-400 flex items-center justify-between px-1">
+            <span>💗 Pink: Bouncing Right ➔ | 🩵 Cyan: Bouncing Left ⬅️ | 🩶 Gray: Resting Node</span>
+            <span>~1,200 Air Molecules Simulated</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- =========================================================================
+         PAGE 2: LEVEL 2 - MUSIC & BASS (SONG PROPAGATION & FILE VISUALIZATION)
+         ========================================================================= -->
+    <div id="pageLevel2" class="page-view space-y-6">
+      
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- Music Control Deck -->
+        <div class="lg:col-span-4 glass-panel rounded-2xl p-5 space-y-5">
+          <div class="flex items-center justify-between border-b border-white/10 pb-2">
+            <h3 class="text-xs font-bold text-white uppercase font-mono flex items-center gap-2">
+              <i data-lucide="music" class="w-4 h-4 text-emeraldAccent"></i>
+              Music &amp; Audio Player
+            </h3>
+            <!-- Clear Stop Music Button -->
+            <button id="btnStopMusicGlobal" onclick="stopMusicEngine()" class="px-3 py-1 rounded-lg bg-pinkAccent/20 hover:bg-pinkAccent/40 text-pinkAccent border border-pinkAccent/40 font-mono text-[11px] font-bold">
+              ⏹️ STOP MUSIC
+            </button>
+          </div>
+
+          <!-- Upload Song -->
+          <div class="space-y-2">
+            <label class="text-xs font-mono text-zinc-300">Upload Your Own Song (MP3/WAV):</label>
+            <button onclick="triggerAudioUpload()" class="w-full py-3 rounded-xl bg-gradient-to-r from-purpleAccent via-pinkAccent to-coralAccent text-white font-mono font-extrabold text-xs flex items-center justify-center gap-2 shadow-lg hover:scale-[1.02] active:scale-95 glow-purple">
+              <i data-lucide="upload-cloud" class="w-5 h-5"></i>
+              <span>🎵 DROP / CHOOSE SONG FILE</span>
+            </button>
+          </div>
+
+          <!-- Preset Tracks -->
+          <div class="space-y-2 font-mono text-xs">
+            <label class="text-zinc-400">Or Try Built-In Music Presets:</label>
+            <button onclick="playPresetMusic('bass')" class="w-full py-2.5 px-3 rounded-xl bg-void/90 hover:bg-zinc-800 text-coralAccent border border-coralAccent/40 font-bold flex justify-between">
+              <span>🔊 Deep 808 Bass Drop</span>
+              <span>&lt;250Hz 🔥</span>
+            </button>
+            <button onclick="playPresetMusic('chiptune')" class="w-full py-2.5 px-3 rounded-xl bg-void/90 hover:bg-zinc-800 text-cyanAccent border border-white/10 font-bold flex justify-between">
+              <span>🎮 High Chiptune Melody</span>
+              <span>&gt;2000Hz ⚡</span>
+            </button>
+          </div>
+
+          <!-- Synth Piano -->
+          <div class="space-y-2 pt-2">
+            <label class="text-xs font-mono text-zinc-300">1-Octave Arcade Piano (C4 - C5):</label>
+            <div class="relative bg-zinc-950 p-2 rounded-xl border border-white/10 flex justify-between h-20 overflow-hidden shadow-inner">
+              <button onclick="playPianoNote(261.63, 'C4')" class="piano-key flex-1 bg-zinc-200 hover:bg-white text-zinc-900 rounded-b-md flex flex-col justify-end items-center pb-1 font-mono text-[9px] font-bold mx-0.5">C4</button>
+              <button onclick="playPianoNote(293.66, 'D4')" class="piano-key flex-1 bg-zinc-200 hover:bg-white text-zinc-900 rounded-b-md flex flex-col justify-end items-center pb-1 font-mono text-[9px] font-bold mx-0.5">D4</button>
+              <button onclick="playPianoNote(329.63, 'E4')" class="piano-key flex-1 bg-zinc-200 hover:bg-white text-zinc-900 rounded-b-md flex flex-col justify-end items-center pb-1 font-mono text-[9px] font-bold mx-0.5">E4</button>
+              <button onclick="playPianoNote(349.23, 'F4')" class="piano-key flex-1 bg-zinc-200 hover:bg-white text-zinc-900 rounded-b-md flex flex-col justify-end items-center pb-1 font-mono text-[9px] font-bold mx-0.5">F4</button>
+              <button onclick="playPianoNote(392.00, 'G4')" class="piano-key flex-1 bg-zinc-200 hover:bg-white text-zinc-900 rounded-b-md flex flex-col justify-end items-center pb-1 font-mono text-[9px] font-bold mx-0.5">G4</button>
+              <button onclick="playPianoNote(440.00, 'A4')" class="piano-key flex-1 bg-zinc-200 hover:bg-white text-zinc-900 rounded-b-md flex flex-col justify-end items-center pb-1 font-mono text-[9px] font-bold mx-0.5">A4</button>
+              <button onclick="playPianoNote(493.88, 'B4')" class="piano-key flex-1 bg-zinc-200 hover:bg-white text-zinc-900 rounded-b-md flex flex-col justify-end items-center pb-1 font-mono text-[9px] font-bold mx-0.5">B4</button>
+              <button onclick="playPianoNote(523.25, 'C5')" class="piano-key flex-1 bg-zinc-200 hover:bg-white text-zinc-900 rounded-b-md flex flex-col justify-end items-center pb-1 font-mono text-[9px] font-bold mx-0.5">C5</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Center Music Canvas & Live Spectrum HUD -->
+        <div class="lg:col-span-8 glass-panel rounded-2xl p-4 space-y-4">
+          <div class="relative rounded-xl overflow-hidden bg-void border border-white/15 shadow-2xl">
+            <canvas id="canvasL2" class="w-full aspect-[16/9] block cursor-crosshair bg-void"></canvas>
+            <div class="scanline-overlay absolute inset-0"></div>
+          </div>
+
+          <!-- Real-Time Music Frequency Spectrum HUD -->
+          <div class="grid grid-cols-3 gap-3 font-mono text-xs">
+            <div class="bg-void p-3 rounded-xl border border-coralAccent/40 space-y-1">
+              <div class="text-[10px] text-zinc-400">BASS (&lt;250Hz):</div>
+              <div id="meterBassVal" class="text-base font-black text-coralAccent">0%</div>
+              <div class="text-[9px] text-zinc-500">Huge Push Waves 🔥</div>
+            </div>
+            <div class="bg-void p-3 rounded-xl border border-purpleAccent/40 space-y-1">
+              <div class="text-[10px] text-zinc-400">MIDS (250-2kHz):</div>
+              <div id="meterMidsVal" class="text-base font-black text-purpleAccent">0%</div>
+              <div class="text-[9px] text-zinc-500">Smooth Ripples 💜</div>
+            </div>
+            <div class="bg-void p-3 rounded-xl border border-cyanAccent/40 space-y-1">
+              <div class="text-[10px] text-zinc-400">TREBLE (&gt;2kHz):</div>
+              <div id="meterTrebleVal" class="text-base font-black text-cyanAccent">0%</div>
+              <div class="text-[9px] text-zinc-500">Fast Micro-Wiggles ⚡</div>
+            </div>
+          </div>
+
+          <!-- Live Music HUD Caption -->
+          <div class="bg-void/90 p-3 rounded-xl border border-coralAccent/40 font-mono text-xs text-coralAccent flex items-center gap-3 glow-coral">
+            <i data-lucide="sparkles" class="w-5 h-5 text-coralAccent flex-shrink-0 animate-bounce"></i>
+            <div id="musicHudCaptionL2" class="leading-relaxed text-[11px] text-zinc-200">
+              🎶 <b>LIVE MUSIC HUD:</b> Upload a song or select a preset above to watch real music decompose into Bass, Mids, and Treble waves!
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- =========================================================================
+         PAGE 3: LEVEL 3 - ENVIRONMENT & SPEED RACE (AIR vs WATER vs STEEL)
+         ========================================================================= -->
+    <div id="pageLevel3" class="page-view space-y-6">
+      
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- Environment Selector Panel -->
+        <div class="lg:col-span-4 glass-panel rounded-2xl p-5 space-y-5 font-mono text-xs">
+          <h3 class="text-xs font-bold text-white uppercase border-b border-white/10 pb-2 flex items-center gap-2">
+            <i data-lucide="zap" class="w-4 h-4 text-cyanAccent"></i>
+            Sound Speed Race
+          </h3>
+
+          <div class="space-y-3">
+            <button onclick="setMedium('air')" class="w-full p-3 rounded-xl bg-void/90 border border-cyanAccent/40 flex items-center justify-between hover:border-cyanAccent transition-all text-left">
+              <div>
+                <div class="font-bold text-cyanAccent">1. AIR 🌬️</div>
+                <div class="text-[10px] text-zinc-400">Gas (Molecules far apart)</div>
+              </div>
+              <div class="font-bold text-white">343.5 m/s</div>
+            </button>
+
+            <button onclick="setMedium('water')" class="w-full p-3 rounded-xl bg-void/90 border border-white/10 flex items-center justify-between hover:border-cyanAccent transition-all text-left">
+              <div>
+                <div class="font-bold text-cyanAccent">2. WATER 🌊</div>
+                <div class="text-[10px] text-zinc-400">Liquid (4.3x Faster!)</div>
+              </div>
+              <div class="font-bold text-white">1,480.0 m/s</div>
+            </button>
+
+            <button onclick="setMedium('steel')" class="w-full p-3 rounded-xl bg-void/90 border border-white/10 flex items-center justify-between hover:border-cyanAccent transition-all text-left">
+              <div>
+                <div class="font-bold text-cyanAccent">3. STEEL ⚙️</div>
+                <div class="text-[10px] text-zinc-400">Solid (17.3x Faster!)</div>
+              </div>
+              <div class="font-bold text-white">5,960.0 m/s</div>
+            </button>
+          </div>
+
+          <!-- ELI5 Lesson -->
+          <div class="p-3 bg-zinc-900/90 border border-cyanAccent/30 rounded-xl text-[11px] font-sans text-cyan-200 leading-relaxed">
+            💡 <b>Why is Steel so fast?</b> Imagine a line of people holding hands shoulder-to-shoulder! In Steel, molecules are packed tight, so a nudge reaches the end instantly!
+          </div>
+        </div>
+
+        <!-- Center Speed Race Canvas -->
+        <div class="lg:col-span-8 glass-panel rounded-2xl p-4 space-y-3">
+          <div class="relative rounded-xl overflow-hidden bg-void border border-white/15 shadow-2xl">
+            <canvas id="canvasL3" class="w-full aspect-[16/9] block cursor-crosshair bg-void"></canvas>
+            <div class="scanline-overlay absolute inset-0"></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- =========================================================================
+         PAGE 4: LEVEL 4 - ACOUSTIC TRACTOR BEAM (ANTIGRAVITY LEVITATION)
+         ========================================================================= -->
+    <div id="pageLevel4" class="page-view space-y-6">
+      
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- Tractor Controls Panel -->
+        <div class="lg:col-span-4 glass-panel rounded-2xl p-5 space-y-5 font-mono text-xs">
+          <h3 class="text-xs font-bold text-white uppercase border-b border-white/10 pb-2 flex items-center gap-2">
+            <i data-lucide="orbit" class="w-4 h-4 text-purpleAccent"></i>
+            Tractor Beam Engine
+          </h3>
+
+          <!-- Levitation Big Toggle -->
+          <button id="btnL4LevitationToggle" onclick="toggleLevitationEngine()" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-pinkAccent via-purpleAccent to-cyanAccent text-white font-mono font-black text-xs uppercase transition-all shadow-lg hover:scale-[1.02] active:scale-95 flex items-center justify-center gap-2">
+            <i data-lucide="orbit" class="w-4 h-4 animate-spin"></i>
+            <span id="txtL4LevitationStatus">ACTIVATE TRACTOR BEAM 🛸</span>
+          </button>
+
+          <!-- Loudness Slider -->
+          <div class="space-y-2">
+            <div class="flex justify-between">
+              <span class="text-zinc-300">Sound Power:</span>
+              <span id="readoutL4Db" class="font-bold text-pinkAccent">140 dB</span>
+            </div>
+            <input type="range" id="sliderL4Db" min="100" max="194" value="140" oninput="onDbInput(this.value)" class="w-full pink-slider">
+            <div class="text-[10px] text-zinc-400 flex justify-between">
+              <span>100 dB (Too Weak)</span>
+              <span class="text-purpleAccent font-bold">140 dB (Levitation Trap!)</span>
+            </div>
+          </div>
+
+          <div class="bg-void p-3 rounded-xl border border-white/10 space-y-2">
+            <div class="flex justify-between">
+              <span class="text-zinc-400">Dust Particles Trapped:</span>
+              <span id="readoutL4Trapped" class="font-bold text-emeraldAccent">0 / 20</span>
+            </div>
+          </div>
+
+          <div class="p-3 bg-zinc-900/90 border border-purpleAccent/30 rounded-xl text-[11px] font-sans text-purple-200 leading-relaxed">
+            💡 <b>ELI5:</b> When sound waves bounce back and form fixed "nodes" (calm spots), the sound pressure at 140+ dB becomes stronger than gravity ($9.8\text{ m/s}^2$) and traps objects in mid-air!
+          </div>
+        </div>
+
+        <!-- Center Tractor Canvas -->
+        <div class="lg:col-span-8 glass-panel rounded-2xl p-4 space-y-3">
+          <div class="relative rounded-xl overflow-hidden bg-void border border-white/15 shadow-2xl">
+            <canvas id="canvasL4" class="w-full aspect-[16/9] block cursor-crosshair bg-void"></canvas>
+            <div class="scanline-overlay absolute inset-0"></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </main>
+
+  <!-- BEGINNER SOUND DICTIONARY MODAL FOR KIDS -->
+  <div id="dictionaryModalBackdrop" onclick="toggleDictionaryModal()" class="fixed inset-0 bg-black/80 backdrop-blur-md z-50 opacity-0 pointer-events-none transition-all duration-300 flex items-center justify-center p-4">
+    <div onclick="event.stopPropagation()" class="w-full max-w-2xl bg-[#121214] border border-white/20 rounded-2xl p-6 space-y-5 font-sans shadow-2xl max-h-[90vh] overflow-y-auto">
+      
+      <div class="flex items-center justify-between border-b border-white/10 pb-3">
+        <div class="flex items-center gap-3">
+          <i data-lucide="book-open" class="w-6 h-6 text-purpleAccent"></i>
+          <div>
+            <h2 class="text-lg font-bold text-white font-mono">Sound Dictionary for Beginners 📚</h2>
+            <p class="text-xs text-zinc-400">Simple real-world explanations for acoustics terms!</p>
+          </div>
+        </div>
+        <button onclick="toggleDictionaryModal()" class="p-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-400">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs font-sans">
+        
+        <div class="bg-void p-3.5 rounded-xl border border-emeraldAccent/30 space-y-1">
+          <div class="font-bold text-emeraldAccent font-mono text-sm">🎵 Pitch (Frequency)</div>
+          <p class="text-zinc-300">How high or low a note sounds! Fast molecule wiggles create high squeaks 🐭, while slow wiggles create deep rumbles 🐘.</p>
+        </div>
+
+        <div class="bg-void p-3.5 rounded-xl border border-pinkAccent/30 space-y-1">
+          <div class="font-bold text-pinkAccent font-mono text-sm">🔊 Loudness (Amplitude dB)</div>
+          <p class="text-zinc-300">How HARD sound pushes air molecules! Whispers push softly, while rockets 🚀 push molecules with massive force.</p>
+        </div>
+
+        <div class="bg-void p-3.5 rounded-xl border border-coralAccent/30 space-y-1">
+          <div class="font-bold text-coralAccent font-mono text-sm">🔥 Bass</div>
+          <p class="text-zinc-300">Low pitch sound waves with wide gaps between compressions. You can physically feel bass drops pushing your chest!</p>
+        </div>
+
+        <div class="bg-void p-3.5 rounded-xl border border-cyanAccent/30 space-y-1">
+          <div class="font-bold text-cyanAccent font-mono text-sm">⚡ Treble</div>
+          <p class="text-zinc-300">High pitch sounds (like flutes or cymbals) that sparkle with super-fast, tightly packed molecule wiggles!</p>
+        </div>
+
+        <div class="bg-void p-3.5 rounded-xl border border-purpleAccent/30 space-y-1">
+          <div class="font-bold text-purpleAccent font-mono text-sm">🌍 Medium</div>
+          <p class="text-zinc-300">The material sound passes through! Sound travels faster in Water 🌊 and Steel ⚙️ than Air 🌬️ because solid molecules are packed tight.</p>
+        </div>
+
+        <div class="bg-void p-3.5 rounded-xl border border-amberAccent/30 space-y-1">
+          <div class="font-bold text-amberAccent font-mono text-sm">🛸 Acoustic Levitation</div>
+          <p class="text-zinc-300">Floating real objects in mid-air using super-loud sound waves that form calm standing spot wells!</p>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+
+  <!-- SCIENCE BLUEPRINT DRAWER OVERLAY [F1] -->
+  <div id="blueprintDrawerBackdrop" onclick="toggleBlueprintDrawer()" class="fixed inset-0 bg-black/75 backdrop-blur-md z-50 opacity-0 pointer-events-none transition-all duration-300 flex justify-end">
+    <div id="blueprintDrawerPanel" onclick="event.stopPropagation()" class="w-full max-w-xl bg-[#0e0e10] border-l border-white/15 h-full p-6 space-y-6 overflow-y-auto font-mono translate-x-full transition-transform duration-300 shadow-2xl">
+      
+      <div class="flex items-center justify-between border-b border-white/10 pb-4">
+        <div class="flex items-center gap-3">
+          <i data-lucide="file-code" class="w-6 h-6 text-cyanAccent"></i>
+          <div>
+            <h2 class="text-lg font-bold text-white uppercase">Science Blueprint [F1]</h2>
+            <p class="text-xs text-zinc-400 font-sans">Ground-Truth Physics &amp; Mathematical Equations Core</p>
+          </div>
+        </div>
+        <button onclick="toggleBlueprintDrawer()" class="p-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-400 hover:text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="bg-void p-4 rounded-xl border border-white/10 space-y-2">
+        <div class="text-xs font-bold text-cyanAccent flex justify-between">
+          <span>1. Speed of Sound &amp; Thermodynamics</span>
+        </div>
+        <pre class="text-[11px] text-zinc-300 leading-relaxed overflow-x-auto bg-zinc-950 p-2.5 rounded border border-white/5">
+c = √(γ · R · T / M)
+c_air(θ) = 331.3 + 0.606 · θ  [m/s]
+Z₀ = ρ · c  [Rayls (N·s/m³)]
+        </pre>
+      </div>
+
+      <div class="bg-void p-4 rounded-xl border border-white/10 space-y-2">
+        <div class="text-xs font-bold text-pinkAccent flex justify-between">
+          <span>2. Longitudinal Wave &amp; 90° Phase Shift</span>
+        </div>
+        <pre class="text-[11px] text-zinc-300 leading-relaxed overflow-x-auto bg-zinc-950 p-2.5 rounded border border-white/5">
+s(x,t) = A · cos(k · x - ω · t)          [Displacement]
+P(x,t) = -B · (∂s/∂x) = P₀ · sin(k·x - ω·t) [Pressure]
+        </pre>
+      </div>
+
+      <div class="bg-void p-4 rounded-xl border border-white/10 space-y-2">
+        <div class="text-xs font-bold text-purpleAccent flex justify-between">
+          <span>3. Acoustic Levitation Radiation Force</span>
+        </div>
+        <pre class="text-[11px] text-zinc-300 leading-relaxed overflow-x-auto bg-zinc-950 p-2.5 rounded border border-white/5">
+y(x,t) = 2A · sin(k · x) · cos(ω · t)     [Standing Wave]
+F_rad = -C · sin(2 · k · x)             [Radiation Force]
+        </pre>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- FOOTER BAR -->
+  <footer class="mt-6 pt-4 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono text-zinc-500">
+    <div>
+      AERO-ACOUSTICS LAB &copy; 2026 | Multi-Level Guided Adventure
+    </div>
+    <div class="flex items-center gap-4">
+      <span>HTML5 Canvas 2D</span>
+      <span>•</span>
+      <span>Web Audio API</span>
+      <span>•</span>
+      <span>Tailwind CSS</span>
+    </div>
+  </footer>
+
+  <!-- JAVASCRIPT SIMULATION ENGINE & AUDIO CORE -->
+  <script>
+    /* ==========================================================================
+       1. GLOBAL STATE & ACOUSTIC SIMULATION PARAMETERS
+       ========================================================================== */
+    const state = {
+      activePage: 'level1',
+      storyStep: 1,
+      medium: 'air',
+      tempC: 20,
+      frequency: 440,
+      dbSPL: 120,
+      
+      c: 343.5,
+      density: 1.204,
+      impedance: 413.2,
+      wavelength: 0.781,
+      
+      visualMode: 'displacement',
+      showGrid: true,
+      isPaused: false,
+      fps: 60,
+      lastFrameTime: performance.now(),
+      
+      levitationActive: false,
+      trappedCount: 0,
+      gravity: 9.8,
+
+      musicActive: false,
+      musicAnalyser: null,
+      musicSourceNode: null,
+      musicOscillators: [],
+      musicColor: '#FF1A6B',
+
+      dictionaryOpen: false,
+      blueprintOpen: false,
+      audioCtx: null,
+      masterGain: null,
+      micStream: null,
+      micAnalyser: null,
+      micActive: false
+    };
+
+    /* ==========================================================================
+       2. GUIDED STORY JOURNEY ENGINE
+       ========================================================================== */
+    const storySteps = [
+      {
+        step: 1,
+        page: 'level1',
+        title: 'Step 1: The Air Molecule Tag Game! 🌊',
+        desc: 'Air molecules don\'t fly across the room when you talk! They play tag with their neighbors, bumping and bouncing back in place!'
+      },
+      {
+        step: 2,
+        page: 'level1',
+        title: 'Step 2: Pitch & Wiggle Speed! 🐭 vs 🐘',
+        desc: 'Pitch (Frequency) is how FAST molecules wiggle! Fast wiggles = Mouse squeak 🐭. Slow wiggles = Deep elephant rumble 🐘!'
+      },
+      {
+        step: 3,
+        page: 'level2',
+        title: 'Step 3: Music, Bass & Treble! 🎵',
+        desc: 'Bass has wide wave pushes 🔥. Treble has tiny, fast wiggles ⚡. Upload your favorite song to watch molecules dance!'
+      },
+      {
+        step: 4,
+        page: 'level3',
+        title: 'Step 4: Sound Speed Race! ⚡',
+        desc: 'Sound travels 4x faster in Water 🌊 and 17x faster in Steel ⚙️ because solid molecules are packed shoulder-to-shoulder!'
+      },
+      {
+        step: 5,
+        page: 'level4',
+        title: 'Step 5: Antigravity Tractor Beam! 🛸',
+        desc: 'When sound waves bounce back and form calm standing spots, sound power at 140+ dB overcomes gravity and floats dust in mid-air!'
+      }
+    ];
+
+    function navigateStory(dir) {
+      let newStep = state.storyStep + dir;
+      if (newStep < 1) newStep = 5;
+      if (newStep > 5) newStep = 1;
+      
+      state.storyStep = newStep;
+      const data = storySteps[newStep - 1];
+      
+      const numEl = document.getElementById('storyStepNum');
+      const titleEl = document.getElementById('storyStepTitle');
+      const descEl = document.getElementById('storyStepDesc');
+
+      if (numEl) numEl.innerText = data.step;
+      if (titleEl) titleEl.innerText = data.title;
+      if (descEl) descEl.innerText = data.desc;
+
+      switchPage(data.page);
+    }
+
+    /* ==========================================================================
+       3. MULTI-PAGE VIEW NAVIGATION SWITCHER
+       ========================================================================== */
+    function switchPage(pageId) {
+      state.activePage = pageId;
+      playSynthBloop(700, 'sine', 0.08, 0.1);
+
+      ['level1', 'level2', 'level3', 'level4'].forEach(id => {
+        const page = document.getElementById(`page${id.charAt(0).toUpperCase() + id.slice(1)}`);
+        const nav = document.getElementById(`nav${id.charAt(0).toUpperCase() + id.slice(1)}`);
+        
+        if (page) {
+          if (id === pageId) {
+            page.classList.add('active-page');
+            gsap.fromTo(page, { opacity: 0, y: 15 }, { opacity: 1, y: 0, duration: 0.4, ease: 'power2.out' });
+          } else {
+            page.classList.remove('active-page');
+          }
+        }
+
+        if (nav) {
+          if (id === pageId) {
+            nav.className = 'px-3.5 py-1.5 rounded-xl bg-pinkAccent text-white font-bold glow-pink transition-all flex items-center gap-1.5';
+          } else {
+            nav.className = 'px-3.5 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 font-bold transition-all flex items-center gap-1.5';
+          }
+        }
+      });
+
+      if (pageId === 'level4' && !state.levitationActive) {
+        toggleLevitationEngine();
+      }
+      
+      resizeAllCanvases();
+    }
+
+    /* ==========================================================================
+       4. ACOUSTIC PHYSICS & TELEMETRY
+       ========================================================================== */
+    function updateAcousticPhysics() {
+      if (state.medium === 'air') {
+        state.c = 331.3 + (0.606 * state.tempC);
+        state.density = 101325 / (287.058 * (state.tempC + 273.15));
+      } else if (state.medium === 'water') {
+        state.c = 1480 + (4.0 * (state.tempC - 20));
+        state.density = 1000.0;
+      } else if (state.medium === 'steel') {
+        state.c = 5960.0;
+        state.density = 7860.0;
+      }
+
+      state.impedance = state.density * state.c;
+      state.wavelength = state.c / Math.max(state.frequency, 1);
+
+      updateTelemetryUI();
+    }
+
+    function updateTelemetryUI() {
+      const setEl = (id, text) => {
+        const el = document.getElementById(id);
+        if (el) el.innerText = text;
+      };
+
+      setEl('readoutL1Db', `${state.dbSPL.toFixed(0)} dB`);
+      setEl('readoutL1Freq', `${state.frequency.toFixed(0)} Hz`);
+      setEl('readoutL4Db', `${state.dbSPL.toFixed(0)} dB`);
+      setEl('readoutL4Trapped', `${state.trappedCount} / 20`);
+    }
+
+    /* ==========================================================================
+       5. WEB AUDIO ENGINE & MUSIC PROPAGATION LAB (STOP AUDIO & FILE VISUALIZATION)
+       ========================================================================== */
+    function initAudioContext() {
+      if (!state.audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        state.audioCtx = new AudioContextClass();
+        state.masterGain = state.audioCtx.createGain();
+        state.masterGain.gain.setValueAtTime(0.35, state.audioCtx.currentTime);
+        state.masterGain.connect(state.audioCtx.destination);
+      }
+      if (state.audioCtx.state === 'suspended') {
+        state.audioCtx.resume();
+      }
+    }
+
+    function toggleAudioEngine() {
+      initAudioContext();
+      const btn = document.getElementById('btnAudioUnlock');
+      const txt = document.getElementById('txtAudioStatus');
+      if (btn && txt) {
+        btn.className = 'flex items-center gap-2 px-4 py-2 rounded-xl bg-emeraldAccent text-void font-extrabold text-xs transition-all duration-200 glow-emerald';
+        txt.innerText = 'AUDIO ONLINE 🔊';
+        playSynthBloop(880, 'sine', 0.1, 0.1);
+      }
+    }
+
+    function playSynthBloop(freq = 440, type = 'sine', duration = 0.08, volume = 0.1) {
+      if (!state.audioCtx || state.audioCtx.state !== 'running') return;
+      try {
+        const osc = state.audioCtx.createOscillator();
+        const gain = state.audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, state.audioCtx.currentTime);
+        gain.gain.setValueAtTime(volume, state.audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, state.audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(state.masterGain);
+        osc.start();
+        osc.stop(state.audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    function stopMusicEngine() {
+      if (state.musicOscillators && state.musicOscillators.length > 0) {
+        state.musicOscillators.forEach(o => { try { o.stop(); } catch(e){} });
+        state.musicOscillators = [];
+      }
+      const player = document.getElementById('audioElementPlayer');
+      if (player) {
+        player.pause();
+        player.currentTime = 0;
+      }
+      state.musicActive = false;
+
+      const hud = document.getElementById('musicHudCaptionL2');
+      if (hud) {
+        hud.innerHTML = '🎶 <b>MUSIC STOPPED:</b> Select a preset track or upload a song file above to start watching music travel again!';
+      }
+
+      const bVal = document.getElementById('meterBassVal');
+      const mVal = document.getElementById('meterMidsVal');
+      const tVal = document.getElementById('meterTrebleVal');
+      if (bVal) bVal.innerText = '0%';
+      if (mVal) mVal.innerText = '0%';
+      if (tVal) tVal.innerText = '0%';
+    }
+
+    function initMusicAnalyser() {
+      initAudioContext();
+      if (!state.musicAnalyser) {
+        state.musicAnalyser = state.audioCtx.createAnalyser();
+        state.musicAnalyser.fftSize = 512;
+      }
+    }
+
+    function playPianoNote(freq, noteName) {
+      initAudioContext();
+      state.frequency = freq;
+      updateAcousticPhysics();
+      playSynthBloop(freq, 'sine', 0.35, 0.25);
+    }
+
+    function playPresetMusic(trackType) {
+      initAudioContext();
+      stopMusicEngine();
+      initMusicAnalyser();
+
+      state.musicActive = true;
+      const now = state.audioCtx.currentTime;
+
+      if (trackType === 'bass') {
+        const osc = state.audioCtx.createOscillator();
+        const gain = state.audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(60, now);
+        gain.gain.setValueAtTime(0.5, now);
+        osc.connect(gain);
+        gain.connect(state.musicAnalyser);
+        state.musicAnalyser.connect(state.masterGain);
+        osc.start(now);
+        state.musicOscillators.push(osc);
+
+        const hud = document.getElementById('musicHudCaptionL2');
+        if (hud) hud.innerHTML = '💥 <b>DEEP 808 BASS DROP:</b> Low 60 Hz bass pushes air molecules with massive force!';
+      } else {
+        const osc = state.audioCtx.createOscillator();
+        const gain = state.audioCtx.createGain();
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(1200, now);
+        gain.gain.setValueAtTime(0.25, now);
+        osc.connect(gain);
+        gain.connect(state.musicAnalyser);
+        state.musicAnalyser.connect(state.masterGain);
+        osc.start(now);
+        state.musicOscillators.push(osc);
+
+        const hud = document.getElementById('musicHudCaptionL2');
+        if (hud) hud.innerHTML = '⚡ <b>HIGH CHIPTUNE MELODY:</b> High frequency notes make air molecules wiggle back and forth super rapidly!';
+      }
+    }
+
+    function triggerAudioUpload() {
+      document.getElementById('inputAudioFile').click();
+    }
+
+    function handleAudioFileUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      initAudioContext();
+      stopMusicEngine();
+      initMusicAnalyser();
+
+      const player = document.getElementById('audioElementPlayer');
+      player.src = URL.createObjectURL(file);
+
+      try {
+        if (!state.musicSourceNode) {
+          state.musicSourceNode = state.audioCtx.createMediaElementSource(player);
+          state.musicSourceNode.connect(state.musicAnalyser);
+          state.musicAnalyser.connect(state.masterGain);
+        }
+      } catch (err) {
+        console.log('MediaElementSource already attached');
+      }
+
+      player.play();
+      state.musicActive = true;
+
+      const hud = document.getElementById('musicHudCaptionL2');
+      if (hud) hud.innerHTML = `🎵 <b>NOW PLAYING:</b> "${file.name}" — Live FFT Spectrum decomposing Bass, Mids, and Treble across air particles!`;
+    }
+
+    function processMusicAnalysis() {
+      if (!state.musicActive || !state.musicAnalyser) return;
+
+      const bufferLength = state.musicAnalyser.frequencyBinCount;
+      const freqArray = new Uint8Array(bufferLength);
+      state.musicAnalyser.getByteFrequencyData(freqArray);
+
+      let bassSum = 0, midSum = 0, trebleSum = 0;
+      const bassBins = Math.floor(bufferLength * 0.15);
+      const midBins = Math.floor(bufferLength * 0.6);
+
+      for (let i = 0; i < bassBins; i++) bassSum += freqArray[i];
+      for (let i = bassBins; i < midBins; i++) midSum += freqArray[i];
+      for (let i = midBins; i < bufferLength; i++) trebleSum += freqArray[i];
+
+      const bassPct = Math.min(100, Math.round((bassSum / (bassBins * 255)) * 100));
+      const midPct = Math.min(100, Math.round((midSum / ((midBins - bassBins) * 255)) * 100));
+      const treblePct = Math.min(100, Math.round((trebleSum / ((bufferLength - midBins) * 255)) * 100));
+
+      const bVal = document.getElementById('meterBassVal');
+      const mVal = document.getElementById('meterMidsVal');
+      const tVal = document.getElementById('meterTrebleVal');
+      if (bVal) bVal.innerText = `${bassPct}%`;
+      if (mVal) mVal.innerText = `${midPct}%`;
+      if (tVal) tVal.innerText = `${treblePct}%`;
+
+      if (bassPct > midPct && bassPct > treblePct) {
+        state.frequency = Math.max(50, Math.min(180, 50 + bassPct * 1.3));
+        state.dbSPL = Math.max(90, Math.min(185, 110 + bassPct * 0.7));
+        state.musicColor = '#FF5722'; // Coral
+      } else if (treblePct > bassPct && treblePct > midPct) {
+        state.frequency = Math.max(800, Math.min(1800, 700 + treblePct * 10));
+        state.dbSPL = Math.max(85, Math.min(160, 95 + treblePct * 0.5));
+        state.musicColor = '#00E5FF'; // Cyan
+      } else {
+        state.frequency = Math.max(250, Math.min(800, 300 + midPct * 5));
+        state.dbSPL = Math.max(90, Math.min(170, 100 + midPct * 0.6));
+        state.musicColor = '#A855F7'; // Violet
+      }
+    }
+
+    async function toggleMicrophoneInput() {
+      initAudioContext();
+      stopMusicEngine();
+
+      if (!state.micActive) {
+        try {
+          state.micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          state.micActive = true;
+          alert('Microphone Active! Speak or sing into your mic.');
+        } catch(e) { alert('Mic access declined.'); }
+      } else {
+        if (state.micStream) state.micStream.getTracks().forEach(t=>t.stop());
+        state.micActive = false;
+      }
+    }
+
+    /* ==========================================================================
+       6. CANVAS RENDER LOOP (SAFE NULL-GUARDED ANIMATION)
+       ========================================================================== */
+    const canvasL1 = document.getElementById('canvasL1');
+    const canvasL2 = document.getElementById('canvasL2');
+    const canvasL3 = document.getElementById('canvasL3');
+    const canvasL4 = document.getElementById('canvasL4');
+
+    const GRID_COLS = 40;
+    const GRID_ROWS = 30;
+    let molecules = [];
+    let levitationDust = [];
+
+    function resizeAllCanvases() {
+      const dpr = window.devicePixelRatio || 1;
+      [canvasL1, canvasL2, canvasL3, canvasL4].forEach(c => {
+        if (c && c.parentElement) {
+          const rect = c.parentElement.getBoundingClientRect();
+          const w = rect.width > 0 ? rect.width : (c.parentElement.clientWidth > 0 ? c.parentElement.clientWidth : 800);
+          const h = rect.height > 0 ? rect.height : (w * 9 / 16);
+          c.width = w * dpr;
+          c.height = h * dpr;
+        }
+      });
+      const activeCanvas = document.querySelector('.page-view.active-page canvas');
+      const targetW = activeCanvas && activeCanvas.width > 0 ? activeCanvas.width : 800 * dpr;
+      const targetH = activeCanvas && activeCanvas.height > 0 ? activeCanvas.height : 450 * dpr;
+
+      initMoleculeGrid(targetW, targetH);
+      initLevitationDust(targetW, targetH);
+    }
+
+    function initMoleculeGrid(w, h) {
+      molecules = [];
+      const colStep = w / (GRID_COLS + 1);
+      const rowStep = h / (GRID_ROWS + 1);
+      const dpr = window.devicePixelRatio || 1;
+
+      for (let r = 1; r <= GRID_ROWS; r++) {
+        for (let c = 1; c <= GRID_COLS; c++) {
+          molecules.push({
+            eqX: c * colStep,
+            eqY: r * rowStep,
+            x: c * colStep,
+            y: r * rowStep,
+            brownianOffset: (Math.random() - 0.5) * 2.5 * dpr,
+            radius: 2.5 * dpr
+          });
+        }
+      }
+    }
+
+    function initLevitationDust(w, h) {
+      levitationDust = [];
+      const dpr = window.devicePixelRatio || 1;
+      for (let i = 0; i < 20; i++) {
+        levitationDust.push({
+          x: (0.1 + Math.random() * 0.8) * w,
+          y: Math.random() * (h * 0.3) + 20,
+          vx: (Math.random() - 0.5) * 1.5,
+          vy: Math.random() * 1.5,
+          radius: (4 + Math.random() * 2.5) * dpr,
+          color: `hsl(${160 + (i * 12) % 180}, 100%, 75%)`
+        });
+      }
+    }
+
+    let waveTime = 0;
+
+    function render(now) {
+      const dt = (now - state.lastFrameTime) / 1000;
+      state.lastFrameTime = now;
+
+      if (state.musicActive) {
+        processMusicAnalysis();
+      }
+
+      if (!state.isPaused) {
+        const omega = 2 * Math.PI * state.frequency;
+        waveTime += 0.00004 * omega;
+      }
+
+      let activeCanvas = null;
+      if (state.activePage === 'level1' && canvasL1) activeCanvas = canvasL1;
+      else if (state.activePage === 'level2' && canvasL2) activeCanvas = canvasL2;
+      else if (state.activePage === 'level3' && canvasL3) activeCanvas = canvasL3;
+      else if (state.activePage === 'level4' && canvasL4) activeCanvas = canvasL4;
+
+      if (activeCanvas) {
+        const activeCtx = activeCanvas.getContext('2d');
+        activeCtx.fillStyle = '#070708';
+        activeCtx.fillRect(0, 0, activeCanvas.width, activeCanvas.height);
+
+        const dpr = window.devicePixelRatio || 1;
+        const omega = 2 * Math.PI * state.frequency;
+        const k = omega / Math.max(state.c, 1);
+        const spatialFactor = 0.004 * dpr;
+        const amplitudeA = Math.min(48, (state.dbSPL / 194) * 48) * dpr;
+
+        molecules.forEach(m => {
+          let s = 0;
+          let vx = 0;
+
+          if (state.levitationActive || state.activePage === 'level4') {
+            s = 2 * amplitudeA * Math.sin(k * m.eqX * spatialFactor) * Math.cos(waveTime);
+            vx = -2 * amplitudeA * Math.sin(k * m.eqX * spatialFactor) * Math.sin(waveTime);
+          } else {
+            const phase = (k * m.eqX * spatialFactor) - waveTime;
+            s = amplitudeA * Math.cos(phase);
+            vx = amplitudeA * Math.sin(phase);
+          }
+
+          m.x = m.eqX + s;
+          m.y = m.eqY + m.brownianOffset;
+
+          activeCtx.beginPath();
+          activeCtx.arc(m.x, m.y, m.radius, 0, Math.PI * 2);
+
+          const vNorm = vx / Math.max(1, amplitudeA);
+          if (vNorm > 0.15) activeCtx.fillStyle = state.musicActive ? state.musicColor : '#FF1A6B';
+          else if (vNorm < -0.15) activeCtx.fillStyle = '#00E5FF';
+          else activeCtx.fillStyle = '#71717a';
+
+          activeCtx.fill();
+        });
+
+        // Levitation Dust on Level 4
+        if (state.activePage === 'level4') {
+          let trapped = 0;
+          levitationDust.forEach((p, idx) => {
+            if (state.dbSPL >= 140) {
+              const fRadX = -12.0 * Math.sin(2 * k * p.x * spatialFactor);
+              p.vx += fRadX * 0.15;
+              p.vy += (state.gravity - 10.2 + (Math.random() - 0.5) * 0.8);
+              p.vx *= 0.85; p.vy *= 0.85;
+              trapped++;
+            } else {
+              p.vy += state.gravity * 0.15;
+            }
+
+            p.x += p.vx; p.y += p.vy;
+            if (p.y > activeCanvas.height - 20) p.y = activeCanvas.height - 20;
+
+            activeCtx.beginPath();
+            activeCtx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+            activeCtx.fillStyle = p.color;
+            activeCtx.fill();
+          });
+          state.trappedCount = trapped;
+          updateTelemetryUI();
+        }
+      }
+
+      requestAnimationFrame(render);
+    }
+
+    /* ==========================================================================
+       7. UI MODALS & CONTROLS
+       ========================================================================== */
+    function setVisualMode(mode) { state.visualMode = mode; }
+    function setMedium(med) { state.medium = med; updateAcousticPhysics(); }
+    function onFrequencyInput(val) { state.frequency = parseFloat(val); updateAcousticPhysics(); }
+    function onDbInput(val) { state.dbSPL = parseFloat(val); updateAcousticPhysics(); }
+    function toggleLevitationEngine() { state.levitationActive = !state.levitationActive; }
+
+    function toggleDictionaryModal() {
+      state.dictionaryOpen = !state.dictionaryOpen;
+      const b = document.getElementById('dictionaryModalBackdrop');
+      if (b) {
+        if (state.dictionaryOpen) {
+          b.classList.remove('pointer-events-none', 'opacity-0');
+        } else {
+          b.classList.add('pointer-events-none', 'opacity-0');
+        }
+      }
+    }
+
+    function toggleBlueprintDrawer() {
+      state.blueprintOpen = !state.blueprintOpen;
+      const b = document.getElementById('blueprintDrawerBackdrop');
+      const p = document.getElementById('blueprintDrawerPanel');
+      if (b && p) {
+        if (state.blueprintOpen) {
+          b.classList.remove('pointer-events-none', 'opacity-0');
+          p.classList.remove('translate-x-full');
+        } else {
+          b.classList.add('pointer-events-none', 'opacity-0');
+          p.classList.add('translate-x-full');
+        }
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) lucide.createIcons();
+      updateAcousticPhysics();
+      resizeAllCanvases();
+      window.addEventListener('resize', resizeAllCanvases);
+      requestAnimationFrame(render);
+
+      gsap.to('#headerCard', { opacity: 1, y: 0, duration: 0.8, ease: 'power3.out' });
+    });
+  </script>
+</body>
+</html>
